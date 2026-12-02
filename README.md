@@ -1,5 +1,48 @@
 # HerramientasVisualizacion — Tableros en Streamlit
 
+## Evaluación de tablero — Sismos en México (USGS)
+
+Tablero en Streamlit con datos **en vivo** de la API del USGS
+(`dashboard_sismos.py`). Tema: sismos en México y la región fronteriza.
+
+API: USGS FDSN Event Web Service, `format=geojson`, sin clave ni token:
+
+```
+GET https://earthquake.usgs.gov/fdsnws/event/1/query
+    ?format=geojson&starttime=<últimos 7, 14 o 30 días>
+    &minlatitude=14&maxlatitude=33&minlongitude=-118&maxlongitude=-86
+    &minmagnitude=<2.5 a 6.0>&orderby=time
+```
+
+Por defecto: últimos 30 días, magnitud mínima 2.5 (con magnitud ≥ 3.0 la
+API devuelve apenas 34 eventos en 30 días; con 2.5 devuelve ~85, un
+volumen útil para el histograma y el mapa). Los filtros de la barra
+lateral permiten cambiar el periodo (7/14/30 días) y la magnitud mínima.
+
+Gráficas (3): serie temporal de la magnitud con línea de referencia en la
+media; mapa de epicentros (Altair, tamaño y color por magnitud, sobre un
+mapa base de los estados de México en `mexico_estados.geojson`, incluido en
+el repo para que el mapa no dependa de internet); histograma de magnitudes
+con líneas de media y mediana. Además: 6 métricas, 3 decisiones con umbral
+y responsable calculadas en vivo, y sección de datos y método.
+
+La limpieza descarta registros sin magnitud o sin coordenadas y convierte
+la fecha de milisegundos (UTC) a hora de Ciudad de México. Los datos se
+cachean con `st.cache_data(ttl=600)` (10 minutos) para no saturar la API
+en cada cambio de filtro.
+
+```bash
+pip install -r requirements.txt
+streamlit run dashboard_sismos.py
+```
+
+La API del USGS es pública: **no lleva token**. El archivo
+`.streamlit/secrets.toml.example` (también como `secrets.toml.ejemplo`)
+lo deja asentado. Nunca subas `.streamlit/secrets.toml` (está en
+`.gitignore`).
+
+---
+
 ## EP.03.01 - Evidencia de Producto (entrega 25/11/2026 8:40)
 
 Dashboard CoinGecko en Streamlit: `dashboard_coingecko.py`, con
