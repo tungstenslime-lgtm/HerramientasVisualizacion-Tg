@@ -1,0 +1,10 @@
+# Tema claro forzado: el tablero usa fondo crema fijo, así que el texto
+# también debe ser oscuro siempre. Sin esto, Streamlit sigue el modo
+# claro/oscuro del sistema y en modo oscuro pone el texto casi blanco,
+# que sobre el crema no se lee (bug reportado 2026-12-06).
+[theme]
+base = "light"
+backgroundColor = "#FAF6EF"
+secondaryBackgroundColor = "#F5EEE2"
+textColor = "#2B2620"
+primaryColor = "#7A2E3A"

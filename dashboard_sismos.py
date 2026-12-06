@@ -36,7 +36,7 @@ CREMA = "#FAF6EF"          # fondo general
 CREMA_SIDEBAR = "#F5EEE2"  # fondo de la barra lateral
 TARJETA = "#FFFDF9"        # fondo de las tarjetas
 BORDE_CALIDO = "#E8DFD3"   # bordes tenues de las tarjetas
-TEXTO = "#2E2620"          # texto oscuro cálido
+TEXTO = "#2B2620"          # texto oscuro cálido
 TEXTO_SUAVE = "#6B5D4F"    # texto secundario
 BURDEOS = "#7A2E3A"        # acento (detalles y énfasis)
 DURAZNO = "#F3E3D3"        # fondos suaves
@@ -59,12 +59,35 @@ st.markdown(
     html, body, [class*="css"] {
         font-family: 'Montserrat', sans-serif;
         font-variant-numeric: tabular-nums;
-        color: #2E2620;
+        color: #2B2620;
+    }
+    /* El fondo crema es fijo, así que el color de texto también debe serlo.
+       Sin estas reglas, en modo oscuro Streamlit pone el texto casi blanco
+       y sobre el crema no se lee (bug reportado 2026-12-06: el párrafo
+       "México tiembla todos los días..." se veía casi invisible).
+       La regla anterior con [class*="css"] no alcanzaba: en Streamlit 1.68
+       las clases generadas son st-emotion-cache-*, no css-*. Por eso se
+       fija el color directamente sobre los contenedores y elementos de
+       texto de Streamlit, con !important para que gane al tema. */
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stSidebar"] {
+        color: #2B2620;
+    }
+    .stApp p, .stApp li, .stApp label,
+    [data-testid="stMarkdownContainer"] p,
+    [data-testid="stWidgetLabel"] p,
+    [data-testid="stAlert"] p,
+    [data-testid="stSidebar"] p, [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+        color: #2B2620 !important;
+    }
+    /* Captions y texto secundario: tenue pero legible sobre crema/blanco. */
+    [data-testid="stCaptionContainer"],
+    [data-testid="stCaptionContainer"] p {
+        color: #6B5D4F !important;
     }
     [data-testid="stAppViewContainer"] { background-color: #FAF6EF; }
     [data-testid="stSidebar"] { background-color: #F5EEE2; }
-    [data-testid="stSidebar"] p, [data-testid="stSidebar"] label { color: #2E2620; }
-    h1, h2, h3 { font-family: 'Fraunces', serif; color: #2E2620; }
+    h1, h2, h3 { font-family: 'Fraunces', serif; color: #2B2620; }
     a { color: #7A2E3A; }
     hr { border-color: #E8DFD3; }
     .colvin-kicker {
@@ -74,12 +97,12 @@ st.markdown(
     }
     .colvin-h1 {
         font-family: 'Fraunces', serif; font-weight: 600;
-        font-size: 52px; line-height: 1.05; color: #2E2620; margin: 0 0 10px 0;
+        font-size: 52px; line-height: 1.05; color: #2B2620; margin: 0 0 10px 0;
     }
     .colvin-h1 em, .colvin-h2 em { font-style: italic; font-weight: 500; }
     .colvin-h2 {
         font-family: 'Fraunces', serif; font-weight: 500;
-        font-size: 30px; line-height: 1.15; color: #2E2620; margin: 0 0 12px 0;
+        font-size: 30px; line-height: 1.15; color: #2B2620; margin: 0 0 12px 0;
     }
     .colvin-sub {
         font-family: 'Fraunces', serif; font-style: italic;
@@ -98,11 +121,11 @@ st.markdown(
     .colvin-metric-label {
         font-family: 'Montserrat', sans-serif; font-weight: 700;
         font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
-        color: #8A7B6C; margin-bottom: 8px;
+        color: #6B5D4F; margin-bottom: 8px;
     }
     .colvin-metric-value {
         font-family: 'Montserrat', sans-serif; font-weight: 800;
-        font-size: 34px; line-height: 1; color: #2E2620;
+        font-size: 34px; line-height: 1; color: #2B2620;
         font-variant-numeric: tabular-nums;
     }
     .colvin-metric-value em { font-style: normal; color: #7A2E3A; }
@@ -115,7 +138,7 @@ st.markdown(
     .badge-inactiva { background: #FBEDE8; color: #A33B2E; border: 1px solid #F0C9BE; }
     .colvin-decision-titulo {
         font-family: 'Fraunces', serif; font-weight: 600; font-size: 21px;
-        color: #2E2620;
+        color: #2B2620;
     }
     .colvin-decision p { margin-bottom: 6px; }
     </style>
@@ -197,7 +220,7 @@ def cargar_sismos(dias: int, mag_minima: float) -> pd.DataFrame:
 # ---------------------------------------------------------------- barra lateral
 st.sidebar.markdown(
     '<div style="font-family: \'Fraunces\', serif; font-weight: 600; '
-    'font-size: 24px; color: #2E2620;">Filtros</div>',
+    'font-size: 24px; color: #2B2620;">Filtros</div>',
     unsafe_allow_html=True,
 )
 st.sidebar.write("Ajustá el periodo y la magnitud mínima. El tablero vuelve a consultar la API del USGS con los nuevos valores.")
