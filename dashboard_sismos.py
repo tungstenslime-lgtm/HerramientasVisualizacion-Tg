@@ -31,29 +31,114 @@ VERDE = "#009E73"     # varios colores / mediana
 AZUL_CLARO = "#0072B2"  # varios colores
 ROJO_SUAVE = "#D55E00"  # solo para sismos fuertes (misma familia daltónica Okabe-Ito)
 
+# ---------------------------------------------------------------- paleta estilo Colvin (solo diseño)
+CREMA = "#FAF6EF"          # fondo general
+CREMA_SIDEBAR = "#F5EEE2"  # fondo de la barra lateral
+TARJETA = "#FFFDF9"        # fondo de las tarjetas
+BORDE_CALIDO = "#E8DFD3"   # bordes tenues de las tarjetas
+TEXTO = "#2E2620"          # texto oscuro cálido
+TEXTO_SUAVE = "#6B5D4F"    # texto secundario
+BURDEOS = "#7A2E3A"        # acento (detalles y énfasis)
+DURAZNO = "#F3E3D3"        # fondos suaves
+GRIS_CALIDO_MAPA = "#E9E2D6"  # base del mapa (gris cálido claro)
+REJILLA = "#EDE4D6"        # líneas de rejilla de las gráficas
+
 USGS_URL = "https://earthquake.usgs.gov/fdsnws/event/1/query"
 BBOX = dict(minlatitude=14, maxlatitude=33, minlongitude=-118, maxlongitude=-86)
 
 st.set_page_config(
     page_title="Sismos en México — Tablero en vivo (USGS)",
-    page_icon="🌎",
     layout="wide",
 )
 
-# ---------------------------------------------------------------- estilo (Montserrat + números tabulares)
+# ---------------------------------------------------------------- estilo Colvin (Fraunces + Montserrat, fondo crema)
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Montserrat:wght@400;600;700;800&display=swap');
     html, body, [class*="css"] {
         font-family: 'Montserrat', sans-serif;
         font-variant-numeric: tabular-nums;
+        color: #2E2620;
     }
-    h1, h2, h3 { font-family: 'Montserrat', sans-serif; }
+    [data-testid="stAppViewContainer"] { background-color: #FAF6EF; }
+    [data-testid="stSidebar"] { background-color: #F5EEE2; }
+    [data-testid="stSidebar"] p, [data-testid="stSidebar"] label { color: #2E2620; }
+    h1, h2, h3 { font-family: 'Fraunces', serif; color: #2E2620; }
+    a { color: #7A2E3A; }
+    hr { border-color: #E8DFD3; }
+    .colvin-kicker {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 700; font-size: 12px; letter-spacing: .16em;
+        text-transform: uppercase; color: #7A2E3A; margin-bottom: 6px;
+    }
+    .colvin-h1 {
+        font-family: 'Fraunces', serif; font-weight: 600;
+        font-size: 52px; line-height: 1.05; color: #2E2620; margin: 0 0 10px 0;
+    }
+    .colvin-h1 em, .colvin-h2 em { font-style: italic; font-weight: 500; }
+    .colvin-h2 {
+        font-family: 'Fraunces', serif; font-weight: 500;
+        font-size: 30px; line-height: 1.15; color: #2E2620; margin: 0 0 12px 0;
+    }
+    .colvin-sub {
+        font-family: 'Fraunces', serif; font-style: italic;
+        font-size: 21px; color: #6B5D4F; margin: 0 0 18px 0;
+    }
+    .colvin-meta {
+        font-family: 'Montserrat', sans-serif; font-weight: 600;
+        font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+        color: #6B5D4F; margin-bottom: 22px;
+    }
+    .colvin-card {
+        background: #FFFDF9; border: 1px solid #E8DFD3; border-radius: 14px;
+        padding: 22px 24px; box-shadow: 0 1px 3px rgba(122, 46, 58, .06);
+        margin-bottom: 16px;
+    }
+    .colvin-metric-label {
+        font-family: 'Montserrat', sans-serif; font-weight: 700;
+        font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+        color: #8A7B6C; margin-bottom: 8px;
+    }
+    .colvin-metric-value {
+        font-family: 'Montserrat', sans-serif; font-weight: 800;
+        font-size: 34px; line-height: 1; color: #2E2620;
+        font-variant-numeric: tabular-nums;
+    }
+    .colvin-metric-value em { font-style: normal; color: #7A2E3A; }
+    .badge-activa, .badge-inactiva {
+        font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 12px;
+        letter-spacing: .08em; padding: 4px 12px; border-radius: 999px;
+        white-space: nowrap;
+    }
+    .badge-activa { background: #E7F2E6; color: #1E6B34; border: 1px solid #BFDCC0; }
+    .badge-inactiva { background: #FBEDE8; color: #A33B2E; border: 1px solid #F0C9BE; }
+    .colvin-decision-titulo {
+        font-family: 'Fraunces', serif; font-weight: 600; font-size: 21px;
+        color: #2E2620;
+    }
+    .colvin-decision p { margin-bottom: 6px; }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+
+def estilo_colvin(chart):
+    """Aplica la estética Colvin a una gráfica Altair: fondo transparente para
+    que se vea el crema, ejes y rejilla en tonos cálidos."""
+    return (
+        chart.configure(background="transparent")
+        .configure_axis(
+            labelColor=TEXTO_SUAVE, titleColor=TEXTO, gridColor=REJILLA,
+            tickColor="#C9BBA6", labelFont="Montserrat", titleFont="Montserrat",
+        )
+        .configure_legend(
+            labelColor=TEXTO, titleColor=TEXTO,
+            labelFont="Montserrat", titleFont="Montserrat",
+        )
+        .configure_view(strokeWidth=0)
+    )
 
 
 # ---------------------------------------------------------------- datos en vivo (con caché)
@@ -110,7 +195,11 @@ def cargar_sismos(dias: int, mag_minima: float) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------- barra lateral
-st.sidebar.title("Filtros")
+st.sidebar.markdown(
+    '<div style="font-family: \'Fraunces\', serif; font-weight: 600; '
+    'font-size: 24px; color: #2E2620;">Filtros</div>',
+    unsafe_allow_html=True,
+)
 st.sidebar.write("Ajustá el periodo y la magnitud mínima. El tablero vuelve a consultar la API del USGS con los nuevos valores.")
 dias = st.sidebar.selectbox("Periodo", options=[7, 14, 30], index=2,
                             format_func=lambda d: f"Últimos {d} días")
@@ -128,7 +217,7 @@ try:
     df = cargar_sismos(dias, mag_minima)
 except requests.exceptions.RequestException as exc:
     st.error(
-        "⚠️ No se pudo conectar con la API del USGS en este momento "
+        "No se pudo conectar con la API del USGS en este momento "
         "(puede ser tu internet o el servicio). Revisá la conexión e "
         "intentá de nuevo en unos minutos. Detalle técnico: " + str(exc)
     )
@@ -144,10 +233,22 @@ if df.empty:
 ahora = datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M UTC")
 
 # ---------------------------------------------------------------- título e historia
-st.title("🌎 Sismos en México y la región fronteriza")
 st.markdown(
-    f"**Datos en vivo del USGS · últimos {dias} días · magnitud mínima {mag_minima} · "
-    f"actualizado {ahora}**"
+    '<div class="colvin-kicker">Herramientas de Visualización · IDIA223-4</div>',
+    unsafe_allow_html=True,
+)
+st.markdown(
+    '<div class="colvin-h1">Sismos en <em>México</em></div>',
+    unsafe_allow_html=True,
+)
+st.markdown(
+    '<div class="colvin-sub">Datos en vivo del USGS, con todo el detalle.</div>',
+    unsafe_allow_html=True,
+)
+st.markdown(
+    f'<div class="colvin-meta">Últimos {dias} días · Magnitud mínima {mag_minima} · '
+    f"Actualizado {ahora}</div>",
+    unsafe_allow_html=True,
 )
 st.write(
     "México tiembla todos los días: está sobre la zona donde la placa de Cocos se mete "
@@ -167,19 +268,41 @@ mag_mediana = df["magnitud"].median()
 prof_media = df["profundidad_km"].mean()
 n_fuertes = int((df["magnitud"] >= 5.0).sum())
 
+
+def tarjeta_metrica(etiqueta: str, valor: str) -> None:
+    """Una métrica estilo Colvin: etiqueta pequeña en mayúsculas y valor grande."""
+    st.markdown(
+        '<div class="colvin-card">'
+        f'<div class="colvin-metric-label">{etiqueta}</div>'
+        f'<div class="colvin-metric-value">{valor}</div>'
+        "</div>",
+        unsafe_allow_html=True,
+    )
+
+
 c1, c2, c3 = st.columns(3)
-c1.metric("Sismos registrados", f"{n_total}")
-c2.metric("Magnitud máxima", f"{mag_max:.1f}")
-c3.metric("Magnitud media", f"{mag_media:.2f}")
+with c1:
+    tarjeta_metrica("Sismos registrados", f"{n_total}")
+with c2:
+    tarjeta_metrica("Magnitud máxima", f"{mag_max:.1f}")
+with c3:
+    tarjeta_metrica("Magnitud media", f"{mag_media:.2f}")
 c4, c5, c6 = st.columns(3)
-c4.metric("Magnitud mediana", f"{mag_mediana:.2f}")
-c5.metric("Profundidad media", f"{prof_media:.1f} km")
-c6.metric("Sismos de M ≥ 5.0", f"{n_fuertes}")
+with c4:
+    tarjeta_metrica("Magnitud mediana", f"{mag_mediana:.2f}")
+with c5:
+    tarjeta_metrica("Profundidad media", f"{prof_media:.1f} km")
+with c6:
+    tarjeta_metrica("Sismos de M ≥ 5.0", f"{n_fuertes}")
 
 st.markdown("---")
 
 # ---------------------------------------------------------------- gráfica 1: serie temporal
-st.subheader("1 · Cómo cambió la magnitud con el tiempo")
+st.markdown(
+    '<div class="colvin-kicker">Serie temporal</div>'
+    '<div class="colvin-h2">Cómo cambió <em>la magnitud</em> con el tiempo</div>',
+    unsafe_allow_html=True,
+)
 st.write(
     "Cada punto es un sismo y su altura es su magnitud: mientras más alto, más fuerte. "
     "La línea naranja punteada marca la magnitud media del periodo, así se ve de un "
@@ -207,14 +330,18 @@ texto_media = (
     .encode(y="media:Q", text="t:N")
 )
 st.altair_chart(
-    (serie + linea_media + texto_media).properties(height=320).interactive(),
+    estilo_colvin((serie + linea_media + texto_media).properties(height=320).interactive()),
     width="stretch",
 )
 
 st.markdown("---")
 
 # ---------------------------------------------------------------- gráfica 2: mapa
-st.subheader("2 · Dónde tembló: mapa de epicentros")
+st.markdown(
+    '<div class="colvin-kicker">Mapa</div>'
+    '<div class="colvin-h2">Dónde tembló: <em>mapa de epicentros</em></div>',
+    unsafe_allow_html=True,
+)
 st.write(
     "Cada círculo es un sismo: mientras más grande y más naranja, mayor magnitud. "
     "Los sismos de magnitud 5 o más se marcan en rojo. Se ve que la actividad se "
@@ -239,7 +366,7 @@ with open(_RUTA_GEOJSON, encoding="utf-8") as _f:
 
 base_mapa = (
     alt.Chart(alt.Data(values=_MEXICO["features"]))
-    .mark_geoshape(fill=GRIS, stroke="white", strokeWidth=0.8)
+    .mark_geoshape(fill=GRIS_CALIDO_MAPA, stroke="#FAF6EF", strokeWidth=0.8)
     .project(type="mercator", center=[-102, 23], scale=1250)
     .properties(width=900, height=560)
 )
@@ -274,7 +401,7 @@ puntos_mapa = (
     .project(type="mercator", center=[-102, 23], scale=1250)
 )
 
-st.altair_chart(base_mapa + puntos_mapa, width="stretch")
+st.altair_chart(estilo_colvin(base_mapa + puntos_mapa), width="stretch")
 st.caption(
     "Tamaño y color del círculo según la magnitud: celeste < 3.5 · naranja 3.5–4.9 · "
     "rojo ≥ 5.0. Los puntos fuera del mapa son de los estados fronterizos de EE. UU. "
@@ -284,7 +411,11 @@ st.caption(
 st.markdown("---")
 
 # ---------------------------------------------------------------- gráfica 3: histograma
-st.subheader("3 · Qué magnitud es lo normal: distribución de los sismos")
+st.markdown(
+    '<div class="colvin-kicker">Distribución</div>'
+    '<div class="colvin-h2">Qué magnitud es <em>lo normal</em></div>',
+    unsafe_allow_html=True,
+)
 st.write(
     "La gran mayoría de los sismos son pequeños: la barra más alta está entre magnitud "
     "2.5 y 3.0. La línea verde marca la mediana (la mitad de los sismos está por debajo "
@@ -330,7 +461,9 @@ etiqueta_mediana = (
     .encode(x="v:Q", text="t:N")
 )
 st.altair_chart(
-    (barras + regla_media + regla_mediana + etiqueta_media + etiqueta_mediana).properties(height=320),
+    estilo_colvin(
+        (barras + regla_media + regla_mediana + etiqueta_media + etiqueta_mediana).properties(height=320)
+    ),
     width="stretch",
 )
 st.write(
@@ -343,7 +476,11 @@ st.write(
 st.markdown("---")
 
 # ---------------------------------------------------------------- decisiones
-st.subheader("Decisiones con los datos en vivo")
+st.markdown(
+    '<div class="colvin-kicker">Decisiones</div>'
+    '<div class="colvin-h2">Decisiones <em>con los datos</em> en vivo</div>',
+    unsafe_allow_html=True,
+)
 st.write(
     "Tres decisiones concretas que se pueden tomar (o no) con los datos de este tablero. "
     "Cada una tiene su umbral y su responsable, y el tablero calcula en vivo si el umbral "
@@ -381,18 +518,32 @@ decisiones = [
 ]
 
 for d in decisiones:
-    estado = "🟢 SE ACTIVA" if d["activa"] else "🔴 NO SE ACTIVA"
-    with st.container(border=True):
-        st.markdown(f"**{d['titulo']}** — {estado}")
-        st.write(f"**Decisión:** {d['decision']}")
-        st.write(f"**Umbral:** {d['umbral']}")
-        st.write(f"**Responsable:** {d['responsable']}")
-        st.write(f"**Valor en vivo:** {d['valor']}")
+    badge = (
+        '<span class="badge-activa">SE ACTIVA</span>'
+        if d["activa"]
+        else '<span class="badge-inactiva">NO SE ACTIVA</span>'
+    )
+    st.markdown(
+        '<div class="colvin-card colvin-decision">'
+        f'<div style="display: flex; justify-content: space-between; align-items: center; '
+        f'gap: 12px; margin-bottom: 10px;">'
+        f'<span class="colvin-decision-titulo">{d["titulo"]}</span>{badge}</div>'
+        f"<p><strong>Decisión:</strong> {d['decision']}</p>"
+        f"<p><strong>Umbral:</strong> {d['umbral']}</p>"
+        f"<p><strong>Responsable:</strong> {d['responsable']}</p>"
+        f"<p><strong>Valor en vivo:</strong> {d['valor']}</p>"
+        "</div>",
+        unsafe_allow_html=True,
+    )
 
 st.markdown("---")
 
 # ---------------------------------------------------------------- datos y método
-st.subheader("Datos y método")
+st.markdown(
+    '<div class="colvin-kicker">Datos y método</div>'
+    '<div class="colvin-h2">Datos <em>y método</em></div>',
+    unsafe_allow_html=True,
+)
 st.write(
     "**Fuente:** U.S. Geological Survey (USGS), Earthquake Hazards Program. "
     "Los datos son públicos y la API no pide clave ni token."
