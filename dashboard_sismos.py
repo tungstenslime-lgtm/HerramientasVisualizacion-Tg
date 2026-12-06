@@ -330,7 +330,7 @@ texto_media = (
     .encode(y="media:Q", text="t:N")
 )
 st.altair_chart(
-    estilo_colvin((serie + linea_media + texto_media).properties(height=320).interactive()),
+    estilo_colvin((serie + linea_media + texto_media).properties(height=320)),
     width="stretch",
 )
 
@@ -426,9 +426,13 @@ st.write(
 ancho_bin = 0.5
 min_bin = float(df["magnitud"].min() // ancho_bin * ancho_bin)
 max_bin = float(df["magnitud"].max() // ancho_bin * ancho_bin + ancho_bin)
-bins = pd.interval_range(start=min_bin, end=max_bin, freq=ancho_bin)
+# Bordes como lista (no IntervalIndex): con IntervalIndex pandas ignora
+# include_lowest y los sismos de magnitud exactamente igual a la mínima (2.5)
+# se caen del histograma. Con lista, include_lowest hace el primer intervalo
+# cerrado a la izquierda y la suma de barras iguala el total de sismos.
+bins = [min_bin + ancho_bin * i for i in range(int(round((max_bin - min_bin) / ancho_bin)) + 1)]
 hist = (
-    df.groupby(pd.cut(df["magnitud"], bins=bins), observed=True)
+    df.groupby(pd.cut(df["magnitud"], bins=bins, include_lowest=True), observed=True)
     .size()
     .reset_index(name="cantidad")
 )
